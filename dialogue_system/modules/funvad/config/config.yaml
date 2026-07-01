@@ -1,0 +1,6 @@
+mode: "vad"
+
+vad:
+  model: "fsmn-vad"
+  chunk_size: 200
+  sample_rate: 16000

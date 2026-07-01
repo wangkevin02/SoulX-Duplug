@@ -1,3 +1,4 @@
+from gc import enable
 import os, sys
 import re
 import argparse
@@ -60,6 +61,7 @@ def load_model(model_path: str, config_path: str):
 
     print("Loading TTS client...")
     index_tts = IndexTTS_VLLM(speaker="ada")
+    print("TTS client loaded.")
     cosyvoice = Cosyvoice_Streaming_VLLM()
 
     print("LLM and TTS client loaded.")
@@ -77,7 +79,7 @@ async def chat(request: Request):
         messages, tokenize=False, add_generation_prompt=True
     )
 
-    inputs = tokenizer([text], return_tensors="pt").to(model.device)
+    inputs = tokenizer([text], return_tensors="pt",, enable_thinking=False).to(model.device)
 
     streamer = TextIteratorStreamer(
         tokenizer, skip_prompt=True, skip_special_tokens=True

@@ -28,7 +28,7 @@ onnx==1.17.0
 onnxruntime-gpu==1.19.0; sys_platform == 'linux'
 
 #openai-whisper==20231117
-openai-whisper==20240930
+# openai-whisper==20240930
 protobuf==4.25
 pyworld==0.3.4
 rich==13.7.1

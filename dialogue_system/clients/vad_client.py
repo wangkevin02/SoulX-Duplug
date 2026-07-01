@@ -5,6 +5,7 @@ import base64
 import json
 import websocket
 import numpy as np
+from config.runtime import get_turn_server_url
 
 
 class TurnTaking:
@@ -13,7 +14,7 @@ class TurnTaking:
         status_callback=None,
         transcription_callback=None,
         circle_callback=None,
-        server_url="ws://localhost:8000/turn",
+        server_url=get_turn_server_url(),
         client_id=None,
         timeout=1.0,
     ):

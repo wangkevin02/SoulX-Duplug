@@ -1,0 +1,8 @@
+mode: "asr"
+
+asr:
+  model: "paraformer-zh-streaming"
+  chunk_size: [0, 10, 5]
+  encoder_lookback: 4
+  decoder_lookback: 1
+  sample_rate: 16000

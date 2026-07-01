@@ -13,7 +13,7 @@ import torchaudio
 import argparse
 from omegaconf import OmegaConf
 
-from clients.tts_client import IndexTTS_VLLM, Cosyvoice_Streaming_VLLM
+from clients.tts_client import IndexTTS_VLLM, Cosyvoice_Streaming_VLLM, build_tts_client
 from clients.llm_client import (
     QwenLLM_stream,
     QwenLLM_IndexTTS_stream,

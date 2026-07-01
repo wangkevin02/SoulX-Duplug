@@ -1,0 +1,69 @@
+{
+  "network": {
+    "bind_host": "0.0.0.0",
+    "client_host": "localhost"
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  },
+  "deploy_type": "debug",
+  "tts": {
+    "backend": "index_tts",
+    "sample_rate": 24000,
+    "index_tts": {
+      "gpu_id": 0,
+      "port": 6007,
+      "conda_env": "index-tts-vllm",
+      "model_dir": "../pretrained_models/Index-TTS-1.5-vLLM",
+      "api_path": "/tts",
+      "stream_api_path": "/tts_stream"
+    },
+    "cosyvoice": {
+      "gpu_id": 0,
+      "port": 6006,
+      "conda_env": "cosyvoice2",
+      "model_dir": "../pretrained_models/CosyVoice2-0.5B",
+      "load_jit": true,
+      "load_trt": true,
+      "fp16": true
+    }
+  },
+  "llm": {
+    "gpu_id": 0,
+    "port": 6007,
+    "conda_env": "soulx-duplug",
+    "model_dir": "/data/models/Qwen3-8B",
+    "chat_path": "/chat",
+    "chat_indextts_path": "/chat_indextts",
+    "chat_cosyvoice_path": "/chat_cosyvoice"
+  },
+  "vllm": {
+    "gpu_id": 0,
+    "port": 9000,
+    "conda_env": "vllm",
+    "model": "/data/models/Qwen3-8B",
+    "gpu_memory_utilization": 0.4,
+    "dtype": "bfloat16",
+    "api_key": "token-abc123"
+  },
+  "omni": {
+    "gpu_id": 0,
+    "port": 9000,
+    "conda_env": "vllm",
+    "model": "/data/models/Qwen2.5-Omni-7B",
+    "gpu_memory_utilization": 0.4,
+    "dtype": "bfloat16",
+    "api_key": "token-abc123"
+  },
+  "vad": {
+    "gpu_id": 0,
+    "port": 8009,
+    "turn_path": "/turn",
+    "asr_path": "/asr",
+    "vad_path": "/vad"
+  },
+  "funvad": {
+    "port": 8001
+  }
+}

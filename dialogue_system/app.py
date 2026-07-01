@@ -14,17 +14,19 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
 from fastapi.staticfiles import StaticFiles
 from starlette.websockets import WebSocketState
 
-from clients.tts_client import IndexTTS_VLLM, Cosyvoice_Streaming_VLLM
-from clients.llm_client import QwenLLM_stream
+from clients.tts_client import build_tts_client
+from clients.vllm_client import QwenLLM_stream
 from clients.vad_client import TurnTaking
 from modules.utils.backchannel_utils import check_backchannel
-
+from config.runtime import get_deploy_type
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s"
 )
 logger = logging.getLogger(__name__)
 
 app = FastAPI()
+
+
 
 
 # Headers required for SharedArrayBuffer
@@ -48,10 +50,8 @@ async def startup_event():
 
 class Config:
     """Global configuration constants."""
-
     SAMPLE_RATE = 16000
     VAD_POOL_SIZE = 10
-    PORT = 55556
 
 
 class ChatSession:
@@ -127,6 +127,7 @@ class VADModelPool:
                 status_callback=None, transcription_callback=None, circle_callback=None
             )
             self.pool.put(instance)
+        self.instance_url = instance.server_url if hasattr(instance, "server_url") else None
 
     def acquire(self):
         """Retrieve a VAD instance from the pool."""
@@ -145,12 +146,20 @@ class VADModelPool:
 
 # ==== Global Singleton Initialization ====
 vad_pool = VADModelPool(TurnTaking)
+vad_url = vad_pool.instance_url
 session_manager = SessionManager()
 llm = QwenLLM_stream()
-# tts = Cosyvoice_Streaming_VLLM()
-tts = IndexTTS_VLLM()
+tts = build_tts_client()
 asr = None  # Placeholder for ASR client if transcription isn't handled within VAD
 print("System initialized: VAD Pool, LLM client, TTS client ready.")
+llm_api_url = llm.api_url
+llm_api_key = llm.api_key
+deploy_type = get_deploy_type()
+print(f"=== Deployment Type: {deploy_type} ===")
+print(f"VAD Server URL: {vad_url}")
+print(f"LLM API URL: {llm_api_url}, API Key: {llm_api_key}")
+print(f"TTS API URL: {tts.api_url}")
+print("Ready to accept WebSocket connections.")
 
 
 def emit_to_room(client_id, event, data):
@@ -403,6 +412,8 @@ async def websocket_endpoint(websocket: WebSocket):
 
                 with session.lock:
                     segment = session.vad.process(audio_chunk)
+                    if deploy_type == "debug":
+                        logger.info(f"[{client_id}] VAD segment: {segment}")
 
                 if segment is not None:
                     if isinstance(segment, list) and segment[0] is None:
@@ -461,6 +472,12 @@ app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
 
 if __name__ == "__main__":
     import uvicorn
+    import argparse
 
-    logger.info(f"Server starting on http://localhost:{Config.PORT}")
-    uvicorn.run(app, host="0.0.0.0", port=Config.PORT)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--host", default="0.0.0.0")
+    parser.add_argument("--port", type=int, default=8081)
+    args = parser.parse_args()
+
+    logger.info(f"Server starting on http://{args.host}:{args.port}")
+    uvicorn.run(app, host=args.host, port=args.port)

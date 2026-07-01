@@ -1,0 +1,7 @@
+# config/config.yaml
+vad:
+  threshold: 0.5          # 语音概率阈值
+  sampling_rate: 16000    # 采样率
+  min_speech_ms: 250      # 最短语音段（毫秒）
+  min_silence_ms: 100     # 最短静音段（毫秒）
+  window_size_samples: 512  # silero 推荐 512/1024/1536

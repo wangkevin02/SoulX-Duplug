@@ -3,6 +3,11 @@ import requests
 from itertools import groupby
 from omegaconf import OmegaConf
 from modules.utils.text_utils import split_cn_en
+from config.runtime import (
+    get_llm_chat_cosyvoice_url,
+    get_llm_chat_indextts_url,
+    get_llm_chat_url,
+)
 
 
 class QwenLLM_stream:
@@ -22,7 +27,7 @@ class QwenLLM_stream:
         "If the user asks you to stop, output nothing."
     )
 
-    def __init__(self, api_url: str = "http://localhost:6007/chat"):
+    def __init__(self, api_url: str = get_llm_chat_url()):
         self.api_url = api_url
         self.sessions = {}
 
@@ -73,7 +78,7 @@ class QwenLLM_stream:
 
         try:
             response = requests.post(
-                self.api_url, json={"messages": conversation}, stream=True, timeout=60
+                self.api_url, json={"messages": conversation, "enable_thinking": False}, stream=True, timeout=60
             )
 
             buffer = ""
@@ -113,7 +118,7 @@ class QwenLLM_IndexTTS_stream:
         "If the user asks you to stop, output nothing."
     )
 
-    def __init__(self, api_url="http://localhost:6007/chat_indextts"):
+    def __init__(self, api_url=get_llm_chat_indextts_url()):
         self.api_url = api_url
         self.sessions = {}
 
@@ -179,7 +184,7 @@ class QwenLLM_Cosyvoice_stream:
         "If the user asks you to stop, output nothing."
     )
 
-    def __init__(self, api_url="http://localhost:6007/chat_cosyvoice"):
+    def __init__(self, api_url=get_llm_chat_cosyvoice_url()):
         self.api_url = api_url
         self.sessions = {}
 

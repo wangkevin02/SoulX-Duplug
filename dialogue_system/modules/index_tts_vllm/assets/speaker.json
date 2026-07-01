@@ -10,5 +10,8 @@
     ],
     "john": [
         "assets/john-male.wav"
+    ],
+    "kid_girl":[
+        "assets/kid_girl.wav"
     ]
 }
